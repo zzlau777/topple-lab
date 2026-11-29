@@ -403,6 +403,17 @@ export class MouseDrag {
     this.maxForce = 90000;
   }
 
+  // The renderer, the joint picker and the explosion solver all ask
+  // every joint for its anchors; the drag answers with the grabbed
+  // point on the body and the mouse target.
+  anchorA() {
+    return this.body.toWorld(this.local.x, this.local.y);
+  }
+
+  anchorB() {
+    return { x: this.tx, y: this.ty };
+  }
+
   solve(dt) {
     const p = this.body.toWorld(this.local.x, this.local.y);
     const v = this.body.velocityAt(p.x, p.y);

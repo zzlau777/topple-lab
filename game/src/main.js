@@ -153,7 +153,9 @@ export class Game {
     if (this.hud) {
       this.hud.challenge.textContent = def.id === 'bridge'
         ? `★ ${def.name}: ${result.progress}% across`
-        : `★ ${def.name}: ${result.progress}/${result.total}`;
+        : def.id === 'highrise'
+          ? `★ ${def.name}: ${result.progress}% of the way up`
+          : `★ ${def.name}: ${result.progress}/${result.total}`;
     }
     if (result.done) {
       this.challenge.done = true;
@@ -222,6 +224,27 @@ export class Game {
         if (bomb) this.detonate(bomb);
       });
     }
+    if (this.shotMode === 'megablast') {
+      // Three staged blasts marching across the frame, timed so the
+      // freeze lands while the last fireball is still alive: the
+      // pyramid's base, the great tower's heart (two bombs — one at its
+      // second level, one at its fifth, so the tower tears apart instead
+      // of merely tipping), then the domino run's powder keg.
+      fire('megaB', 1.60, () => {
+        const bomb = this.world.bodies.find((b) => b.bomb && b.label === 'mega-b');
+        if (bomb) this.detonate(bomb);
+      });
+      fire('megaA', 1.70, () => {
+        for (const label of ['mega-a', 'mega-a2']) {
+          const bomb = this.world.bodies.find((b) => b.bomb && b.label === label);
+          if (bomb) this.detonate(bomb);
+        }
+      });
+      fire('megaC', 1.82, () => {
+        const bomb = this.world.bodies.find((b) => b.bomb && b.label === 'mega-c');
+        if (bomb) this.detonate(bomb);
+      });
+    }
   }
 
   frame() {
@@ -259,6 +282,10 @@ function stageShotScene(game) {
   document.body.classList.add('shot');
   if (mode === 'blast') {
     stageBlastScene(game);
+    return;
+  }
+  if (mode === 'megablast') {
+    stageMegaBlastScene(game);
     return;
   }
   if (mode === 'finale') {
@@ -363,6 +390,71 @@ function stageBlastScene(game) {
   bombB.label = 'blast-b';
 }
 
+// The v3 cover staging: everything the v2 blast had, one size up. A
+// seven-level great tower fills the middle of the frame up to the lamps,
+// a four-wide pyramid stands to its left, a domino run and a finishing
+// stack to its right, and the little motor car is parked clear at the far
+// left. Three bombs go off in sequence across the frame, so the frozen
+// moment holds fire at three depths and every level of the tower is
+// airborne at once. Nothing in frame is decoration — all live physics.
+function stageMegaBlastScene(game) {
+  game.loadScene('tower');
+  game.clearDynamics();
+  const w = game.world;
+  const G = 672;
+  const cx = 730;
+  // The great tower: steel feet, then alternating crate rows and planks,
+  // narrowing as it climbs to a steel cap and the crown ball.
+  for (const dx of [-110, 0, 110]) makeCrate(w, cx + dx, G - 23, 46, 'steel');
+  makePlank(w, cx, G - 55, 360, 12, 'wood');
+  for (const dx of [-106, 0, 106]) makeCrate(w, cx + dx, G - 84, 46, 'wood');
+  makePlank(w, cx, G - 113, 340, 12, 'steel');
+  for (const dx of [-100, 0, 100]) makeCrate(w, cx + dx, G - 142, 46, 'wood');
+  makePlank(w, cx, G - 171, 320, 12, 'wood');
+  makeCrate(w, cx - 56, G - 200, 46, 'wood');
+  makeCrate(w, cx, G - 200, 46, 'steel');
+  makeCrate(w, cx + 56, G - 200, 46, 'wood');
+  makePlank(w, cx, G - 229, 260, 12, 'wood');
+  for (const dx of [-52, 52]) makeCrate(w, cx + dx, G - 258, 46, 'wood');
+  makePlank(w, cx, G - 287, 200, 12, 'steel');
+  for (const dx of [-50, 50]) makeCrate(w, cx + dx, G - 316, 46, 'wood');
+  makePlank(w, cx, G - 345, 170, 12, 'wood');
+  makeCrate(w, cx, G - 374, 46, 'steel');
+  const crown = makeBall(w, cx, G - 414, 17, 'steel');
+  crown.label = 'crown-ball';
+  // Pyramid on the left, four wide at the base, crowned with rubber.
+  makeCrate(w, 300, G - 23, 46, 'wood');
+  makeCrate(w, 347, G - 23, 46, 'wood');
+  makeCrate(w, 394, G - 23, 46, 'wood');
+  makeCrate(w, 441, G - 23, 46, 'wood');
+  makeCrate(w, 324, G - 69, 46, 'wood');
+  makeCrate(w, 371, G - 69, 46, 'wood');
+  makeCrate(w, 418, G - 69, 46, 'wood');
+  makeCrate(w, 347, G - 115, 46, 'wood');
+  makeCrate(w, 394, G - 115, 46, 'steel');
+  makeCrate(w, 371, G - 161, 46, 'steel');
+  makeBall(w, 371, G - 200, 16, 'rubber');
+  // Domino run and a finishing stack on the right.
+  for (let i = 0; i < 6; i++) {
+    makePlank(w, 1000 + i * 48, G - 33, 66, 11, 'wood', Math.PI / 2);
+  }
+  makeCrate(w, 1240, G - 23, 46, 'wood');
+  makeCrate(w, 1240, G - 69, 46, 'steel');
+  // The car, parked at the far left, cargo loaded.
+  buildCar(w, 185, G);
+  // The three staged bombs: one at the pyramid's base, one wedged into
+  // the tower's second level so the blast throws the whole middle of the
+  // build outward, and a powder keg at the head of the domino run.
+  const bombB = makeBomb(w, 482, G - 16);
+  bombB.label = 'mega-b';
+  const bombA = makeBomb(w, cx + 52, G - 80);
+  bombA.label = 'mega-a';
+  const bombA2 = makeBomb(w, cx - 30, G - 196);
+  bombA2.label = 'mega-a2';
+  const bombC = makeBomb(w, 968, G - 16);
+  bombC.label = 'mega-c';
+}
+
 // The results staging: Clear the Deck already won. Every crate lies in a
 // tumbled pile at the foot of the empty deck, the winning ball is still
 // bouncing away, and the game's own poll fires the confetti and raises the
@@ -393,7 +485,7 @@ if (game.shotMode) {
   // Pre-roll the staged scene synchronously: a headless capturer may only
   // paint a handful of animation frames, so the money frame must already
   // be on the canvas at first paint — deterministic to the step.
-  const preRoll = { workshop: 95, collapse: 125, bridge: 130, challenge: 100, blast: 116, finale: 64 };
+  const preRoll = { workshop: 95, collapse: 125, bridge: 130, challenge: 100, blast: 116, megablast: 119, finale: 64 };
   const frames = game.shotFrames ?? preRoll[game.shotMode] ?? 120;
   for (let i = 0; i < frames; i++) {
     game.step(1 / 60);

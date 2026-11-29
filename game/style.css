@@ -30,9 +30,27 @@ html, body {
   height: 48px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 0 12px;
   background: rgba(13, 18, 24, 0.82);
+  border-bottom: 1px solid rgba(140, 180, 220, 0.10);
+  backdrop-filter: blur(6px);
+  z-index: 5;
+}
+
+/* Second chrome row: the toggles get a bar of their own, right-aligned,
+   so every scene, challenge and toggle fits the 1280 frame at once —
+   with five challenges the single row used to push Boom and friends off
+   the right edge. */
+#togglebar {
+  position: absolute;
+  top: 48px; left: 0; right: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 12px;
+  background: rgba(13, 18, 24, 0.72);
   border-bottom: 1px solid rgba(140, 180, 220, 0.16);
   backdrop-filter: blur(6px);
   z-index: 5;
@@ -50,10 +68,10 @@ html, body {
   display: flex;
   gap: 6px;
   align-items: center;
+  flex-shrink: 0;
 }
 
 #challenges { border-left: 1px solid rgba(140,180,220,0.18); padding-left: 12px; }
-.toggles { margin-left: auto; }
 
 .bar-btn {
   background: rgba(52, 66, 82, 0.85);
@@ -74,7 +92,7 @@ html, body {
 
 #toolbar {
   position: absolute;
-  top: 60px;
+  top: 100px;
   left: 10px;
   width: 86px;
   display: flex;
@@ -143,7 +161,7 @@ html, body {
 
 #hud-challenge {
   position: absolute;
-  top: 58px;
+  top: 98px;
   left: 50%;
   transform: translateX(-50%);
   padding: 6px 16px;
@@ -159,7 +177,7 @@ html, body {
 
 #banner {
   position: absolute;
-  top: 108px;
+  top: 148px;
   left: 50%;
   transform: translateX(-50%) scale(0.9);
   text-align: center;

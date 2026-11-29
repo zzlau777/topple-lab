@@ -24,7 +24,9 @@ repository works — and open it in desktop Chrome. No build step, no network.
 - **Scenes** (top bar): Tower, Bridge, Car Ramp, Dominoes, Pyramid, Ball Pit.
 - **Challenges**: *Clear the Deck* (knock five crates off a platform),
   *Bucket Ball* (park the red ball in the bucket), *Bridge Run* (drive the
-  car across a breakable bridge).
+  car across a breakable bridge), *Demolition* (blow a nine-crate tower
+  down with the bombs at its feet), *High Rise* (stack parts until one
+  rests above the target line).
 - **Toggles**: pause, gravity (Earth / Moon / Zero-G), car drive motors,
   slow motion, sound, and a Detonate button for every bomb on the bench.
   Keys: Space detonates, P pauses, G cycles gravity, M toggles the motors,

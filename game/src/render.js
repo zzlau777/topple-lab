@@ -155,8 +155,7 @@ function drawWorkshop(ctx, time) {
 
   // Wall clock, upper right of the pegboard.
   ctx.beginPath();
-  ctx.arc(806, 108, 27, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(16,22,29,0.8)';
+  ctx.arc(806, 108, 27, 0, Math.PI * 2);  ctx.fillStyle = 'rgba(16,22,29,0.8)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(190,215,240,0.16)';
   ctx.lineWidth = 3;
@@ -168,6 +167,35 @@ function drawWorkshop(ctx, time) {
   ctx.lineTo(806, 90);
   ctx.moveTo(806, 108);
   ctx.lineTo(819, 114);
+  ctx.stroke();
+
+  // The shop's name stencilled big on the back wall, paint worn to a
+  // ghost — it fills the middle distance behind the builds.
+  ctx.save();
+  ctx.font = '800 54px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(190,215,240,0.05)';
+  ctx.fillText('TOPPLE LAB', 640, 268);
+  ctx.font = '700 15px system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(190,215,240,0.045)';
+  ctx.fillText('· EST · 2026 · PHYSICS WORKSHOP ·', 640, 294);
+  ctx.restore();
+
+  // Chain hoist hanging from the ceiling beam, centre frame: a run of
+  // links, a block, and an open hook, swaying almost imperceptibly.
+  const hx = 596 + Math.sin(time * 0.6) * 2.5;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(596, 4);
+  ctx.lineTo(hx, 96);
+  ctx.stroke();
+  ctx.fillStyle = ink;
+  ctx.fillRect(hx - 11, 96, 22, 30);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(hx, 140, 11, Math.PI * 0.4, Math.PI * 1.9);
   ctx.stroke();
 
   // Shelves on the right wall, stocked with crates, jars and bottles.

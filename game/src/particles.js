@@ -78,7 +78,7 @@ export class ParticleSystem {
       shape: 'ring', x, y, vx: 0, vy: 0,
       life: 0, max: 0.7, size: 9, grow: 120, color: '255,180,90', grav: 0, drag: 0,
     });
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 54; i++) {
       const a = randRange(this.rng, 0, Math.PI * 2);
       const sp = randRange(this.rng, 60, 470);
       this.spawn({
@@ -91,7 +91,7 @@ export class ParticleSystem {
     }
     // Solid debris: chunks of the workshop itself, tumbling and falling.
     const debrisColors = ['#b57e46', '#8a5a2e', '#9aa7b4', '#5d6670', '#c33'];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 22; i++) {
       const a = randRange(this.rng, -Math.PI * 0.92, -Math.PI * 0.08);
       const sp = randRange(this.rng, 120, 420);
       this.spawn({

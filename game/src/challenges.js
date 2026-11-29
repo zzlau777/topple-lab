@@ -1,7 +1,8 @@
 // Challenges: goals beyond free play. Each challenge builds its own scene
 // and watches the world for its win condition — knock every crate off the
-// deck, park the target ball in the bucket, or drive the car over the
-// bridge. The game polls check() and celebrates the first time it passes.
+// deck, park the target ball in the bucket, drive the car over the
+// bridge, blow a nine-crate tower down, or stack parts up to a line.
+// The game polls check() and celebrates the first time it passes.
 
 import { PinJoint } from './engine.js';
 import { makeBall, makeBomb, makeCrate, makePlank, makeStaticBox } from './parts.js';
@@ -66,6 +67,73 @@ function checkBridgeRun(world, state) {
   return { done, progress: Math.round(progress * 100), total: 100 };
 }
 
+function setupDemolition(world) {
+  world.decorations = [];
+  const cx = 700;
+  const crates = [];
+  const add = (x, y, mat = 'wood') => {
+    const c = makeCrate(world, x, y, 46, mat);
+    c.label = 'demo-crate';
+    crates.push({ body: c, y0: y });
+  };
+  add(cx - 47, 649); add(cx, 649); add(cx + 47, 649);
+  makePlank(world, cx, 620, 210, 12, 'wood');
+  add(cx - 47, 591); add(cx, 591, 'steel'); add(cx + 47, 591);
+  makePlank(world, cx, 562, 200, 12, 'wood');
+  add(cx - 24, 533); add(cx + 24, 533);
+  makePlank(world, cx, 504, 150, 12, 'wood');
+  add(cx, 481, 'steel');
+  // Three bombs across the tower's feet and a loose ball to throw at it.
+  makeBomb(world, cx - 105, 656);
+  makeBomb(world, cx, 656);
+  makeBomb(world, cx + 105, 656);
+  makeBall(world, 470, 648, 16, 'rubber');
+  makeCrate(world, 400, 649, 46, 'wood');
+  return { crates };
+}
+
+function checkDemolition(world, state) {
+  let down = 0;
+  for (const { body, y0 } of state.crates) {
+    if (body.dead) { down++; continue; }
+    const tilted = Math.abs(Math.sin(body.angle)) > 0.5;
+    if (tilted || body.y > y0 + 40) down++;
+  }
+  return { done: down >= 7, progress: down, total: state.crates.length };
+}
+
+function setupHighRise(world) {
+  world.decorations = [{ type: 'zone', x: 150, y: 254, w: 980, h: 46, label: 'REACH THE LINE' }];
+  // A builder's yard of stock: crates, planks and a ball to stack with.
+  makeCrate(world, 300, 649, 46, 'wood');
+  makeCrate(world, 352, 649, 46, 'wood');
+  makeCrate(world, 326, 603, 46, 'wood');
+  makeCrate(world, 440, 649, 46, 'steel');
+  makePlank(world, 580, 660, 170, 12, 'wood');
+  makePlank(world, 580, 642, 130, 12, 'wood');
+  makeBall(world, 720, 650, 16, 'rubber');
+  makeCrate(world, 790, 649, 46, 'wood');
+  makePlank(world, 880, 628, 150, 12, 'wood', 0.42);
+  return {};
+}
+
+function checkHighRise(world) {
+  let bestTop = 672;
+  let done = false;
+  for (const b of world.bodies) {
+    if (b.isStatic) continue;
+    const halfH = b.kind === 'circle'
+      ? b.r
+      : Math.abs(Math.sin(b.angle)) * b.hw + Math.abs(Math.cos(b.angle)) * b.hh;
+    const top = b.y - halfH;
+    if (top < bestTop) bestTop = top;
+    const slow = Math.hypot(b.vx, b.vy) < 90;
+    if (top < 300 && slow) done = true;
+  }
+  const progress = Math.max(0, Math.min(1, (672 - bestTop) / (672 - 300)));
+  return { done, progress: Math.round(progress * 100), total: 100 };
+}
+
 export const CHALLENGES = [
   {
     id: 'deck', name: 'Clear the Deck',
@@ -81,5 +149,15 @@ export const CHALLENGES = [
     id: 'bridge', name: 'Bridge Run',
     goal: 'Drive the car across the bridge to the far cliff',
     setup: setupBridgeRun, check: checkBridgeRun,
+  },
+  {
+    id: 'demolition', name: 'Demolition',
+    goal: 'Bring the tower down: topple at least 7 of its 9 crates',
+    setup: setupDemolition, check: checkDemolition,
+  },
+  {
+    id: 'highrise', name: 'High Rise',
+    goal: 'Stack parts until one rests above the target line',
+    setup: setupHighRise, check: checkHighRise,
   },
 ];
