@@ -1,0 +1,194 @@
+/* Topple Lab chrome: a dark workshop UI floating over the canvas — a top
+   bar of scenes, challenges and toggles, a left toolbar of tools and
+   materials, a hint line, and the challenge-complete banner. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #10151b;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #e8edf2;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+#topbar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+  background: rgba(13, 18, 24, 0.82);
+  border-bottom: 1px solid rgba(140, 180, 220, 0.16);
+  backdrop-filter: blur(6px);
+  z-index: 5;
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  color: #f2c14e;
+  white-space: nowrap;
+}
+
+#scenes, #challenges, .toggles {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+#challenges { border-left: 1px solid rgba(140,180,220,0.18); padding-left: 12px; }
+.toggles { margin-left: auto; }
+
+.bar-btn {
+  background: rgba(52, 66, 82, 0.85);
+  color: #dbe6f0;
+  border: 1px solid rgba(140, 180, 220, 0.22);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bar-btn:hover { background: rgba(74, 92, 112, 0.9); }
+.bar-btn.active { background: #2e6da4; border-color: #5ea3d8; color: #fff; }
+.bar-btn.challenge.active { background: #8a6d1f; border-color: #f2c14e; }
+.bar-btn.danger { background: rgba(120, 44, 38, 0.85); border-color: rgba(255, 130, 110, 0.4); }
+.bar-btn.off { opacity: 0.55; }
+
+#toolbar {
+  position: absolute;
+  top: 60px;
+  left: 10px;
+  width: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  background: rgba(13, 18, 24, 0.82);
+  border: 1px solid rgba(140, 180, 220, 0.16);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  z-index: 5;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px 5px;
+  background: rgba(52, 66, 82, 0.6);
+  color: #cfdce8;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tool .icon { font-size: 17px; line-height: 1.15; }
+.tool:hover { background: rgba(74, 92, 112, 0.8); }
+.tool.active { background: #2e6da4; border-color: #5ea3d8; color: #fff; }
+
+.toolbar-label {
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fa6ba;
+  text-align: center;
+}
+
+#materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  padding: 0;
+}
+.swatch.active { border-color: #f2c14e; box-shadow: 0 0 0 2px rgba(242, 193, 78, 0.35); }
+
+#hud-count {
+  margin-top: 7px;
+  text-align: center;
+  font-size: 11.5px;
+  color: #8fa6ba;
+  font-weight: 600;
+}
+
+#hud-challenge {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(64, 50, 10, 0.75);
+  border: 1px solid rgba(242, 193, 78, 0.45);
+  color: #ffe9a8;
+  font-size: 14px;
+  font-weight: 700;
+  z-index: 5;
+}
+#hud-challenge:empty { display: none; }
+
+#banner {
+  position: absolute;
+  top: 108px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  text-align: center;
+  padding: 14px 34px;
+  border-radius: 16px;
+  background: rgba(20, 34, 22, 0.88);
+  border: 2px solid rgba(110, 230, 140, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 6;
+}
+#banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.banner-title { font-size: 27px; font-weight: 800; color: #a5ecb2; }
+.banner-sub { margin-top: 3px; font-size: 13.5px; color: #d7f0da; }
+
+#hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(13, 18, 24, 0.78);
+  border: 1px solid rgba(140, 180, 220, 0.16);
+  color: #b9cbdc;
+  font-size: 13px;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+body.shot #hint { display: none; }

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topple Lab — Physics Sandbox</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+
+<header id="topbar">
+  <div class="logo">🔧 TOPPLE LAB</div>
+  <nav id="scenes" aria-label="Scenes"></nav>
+  <nav id="challenges" aria-label="Challenges"></nav>
+  <div class="toggles">
+    <button id="btn-pause" class="bar-btn">⏸ Pause</button>
+    <button id="btn-gravity" class="bar-btn">Grav: Earth</button>
+    <button id="btn-motor" class="bar-btn">🚗 Drive: On</button>
+    <button id="btn-boom" class="bar-btn danger">💥 Boom</button>
+    <button id="btn-slowmo" class="bar-btn">🐌 Slow</button>
+    <button id="btn-sound" class="bar-btn">🔊 Sound</button>
+    <button id="btn-clear" class="bar-btn">🗑 Clear</button>
+  </div>
+</header>
+
+<aside id="toolbar">
+  <button data-tool="drag" class="tool active"><span class="icon">✋</span>Drag</button>
+  <button data-tool="crate" class="tool"><span class="icon">📦</span>Crate</button>
+  <button data-tool="ball" class="tool"><span class="icon">🔴</span>Ball</button>
+  <button data-tool="plank" class="tool"><span class="icon">📏</span>Plank</button>
+  <button data-tool="wheel" class="tool"><span class="icon">⚙️</span>Wheel</button>
+  <button data-tool="bomb" class="tool"><span class="icon">💣</span>Bomb</button>
+  <button data-tool="pin" class="tool"><span class="icon">📌</span>Pin</button>
+  <button data-tool="spring" class="tool"><span class="icon">🌀</span>Spring</button>
+  <button data-tool="erase" class="tool"><span class="icon">🧽</span>Erase</button>
+  <div class="toolbar-label">Material</div>
+  <div id="materials"></div>
+  <div id="hud-count">0 parts</div>
+</aside>
+
+<div id="hud-challenge"></div>
+
+<div id="banner">
+  <div class="banner-title">★ Challenge complete!</div>
+  <div class="banner-sub"></div>
+</div>
+
+<div id="hint"></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
