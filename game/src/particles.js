@@ -66,32 +66,73 @@ export class ParticleSystem {
   }
 
   explosion(x, y) {
-    this.shake = Math.min(16, this.shake + 13);
-    for (let i = 0; i < 26; i++) {
+    this.shake = Math.min(20, this.shake + 15);
+    // The shockwave ring goes first: it is the shape the eye tracks, a
+    // bright rim racing outward ahead of the debris — kept tight around
+    // the blast, a halo rather than a floodlight.
+    this.spawn({
+      shape: 'ring', x, y, vx: 0, vy: 0,
+      life: 0, max: 0.45, size: 22, grow: 185, color: '255,232,185', grav: 0, drag: 0,
+    });
+    this.spawn({
+      shape: 'ring', x, y, vx: 0, vy: 0,
+      life: 0, max: 0.7, size: 9, grow: 120, color: '255,180,90', grav: 0, drag: 0,
+    });
+    for (let i = 0; i < 42; i++) {
       const a = randRange(this.rng, 0, Math.PI * 2);
-      const sp = randRange(this.rng, 60, 430);
+      const sp = randRange(this.rng, 60, 470);
       this.spawn({
         shape: 'spark', x, y,
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: 0, max: randRange(this.rng, 0.25, 0.6),
-        size: randRange(this.rng, 1.8, 3.2), color: i % 3 ? '255,170,60' : '255,220,140',
+        life: 0, max: randRange(this.rng, 0.25, 0.65),
+        size: randRange(this.rng, 1.8, 3.4), color: i % 3 ? '255,170,60' : '255,220,140',
         grav: 300, drag: 1.1,
       });
     }
+    // Solid debris: chunks of the workshop itself, tumbling and falling.
+    const debrisColors = ['#b57e46', '#8a5a2e', '#9aa7b4', '#5d6670', '#c33'];
     for (let i = 0; i < 16; i++) {
+      const a = randRange(this.rng, -Math.PI * 0.92, -Math.PI * 0.08);
+      const sp = randRange(this.rng, 120, 420);
+      this.spawn({
+        shape: 'rect', x, y,
+        vx: Math.cos(a) * sp + randRange(this.rng, -70, 70), vy: Math.sin(a) * sp,
+        life: 0, max: randRange(this.rng, 0.7, 1.5),
+        size: randRange(this.rng, 4, 11), color: debrisColors[i % debrisColors.length],
+        grav: 760, drag: 0.25,
+        angle: randRange(this.rng, 0, 6.28), va: randRange(this.rng, -13, 13),
+      });
+    }
+    // Fire puffs: short-lived orange smoke that reads as the fireball's body.
+    for (let i = 0; i < 10; i++) {
+      const a = randRange(this.rng, 0, Math.PI * 2);
+      const sp = randRange(this.rng, 15, 90);
+      this.spawn({
+        shape: 'smoke', x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 55,
+        life: 0, max: randRange(this.rng, 0.35, 0.7),
+        size: randRange(this.rng, 14, 30), color: i % 2 ? '255,150,50' : '235,100,35',
+        grav: -140, drag: 1.8,
+      });
+    }
+    for (let i = 0; i < 18; i++) {
       const a = randRange(this.rng, 0, Math.PI * 2);
       const sp = randRange(this.rng, 20, 130);
       this.spawn({
         shape: 'smoke', x, y,
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
-        life: 0, max: randRange(this.rng, 0.8, 1.7),
-        size: randRange(this.rng, 10, 22), color: '90,86,80',
+        life: 0, max: randRange(this.rng, 0.8, 1.8),
+        size: randRange(this.rng, 10, 24), color: '90,86,80',
         grav: -60, drag: 1.4,
       });
     }
     this.spawn({
       shape: 'flash', x, y, vx: 0, vy: 0,
-      life: 0, max: 0.16, size: 120, color: '255,214,120', grav: 0, drag: 0,
+      life: 0, max: 0.2, size: 175, color: '255,214,120', grav: 0, drag: 0,
+    });
+    this.spawn({
+      shape: 'flash', x, y, vx: 0, vy: 0,
+      life: 0, max: 0.3, size: 84, color: '255,244,214', grav: 0, drag: 0,
     });
   }
 
@@ -133,7 +174,15 @@ export class ParticleSystem {
     for (const p of this.particles) {
       const t = p.life / p.max;
       const alpha = p.shape === 'flash' ? (1 - t) * 0.85 : (1 - t) * (p.shape === 'smoke' ? 0.34 : 0.95);
-      if (p.shape === 'smoke' || p.shape === 'flash') {
+      if (p.shape === 'ring') {
+        // An expanding rim: fast early growth, fading as it thins out.
+        const r = p.size + (1 - (1 - t) * (1 - t)) * (p.grow ?? 300);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${p.color},${(1 - t) * 0.6})`;
+        ctx.lineWidth = 1.2 + (1 - t) * 4.5;
+        ctx.stroke();
+      } else if (p.shape === 'smoke' || p.shape === 'flash') {
         const r = p.size * (p.shape === 'flash' ? 1 - t * 0.4 : 0.6 + t * 1.5);
         ctx.beginPath();
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);

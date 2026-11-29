@@ -8,8 +8,8 @@
 import { World } from './engine.js';
 import { ParticleSystem } from './particles.js';
 import { SoundFX } from './sound.js';
-import { buildWorkshop } from './parts.js';
-import { SCENES } from './scenes.js';
+import { buildWorkshop, makeBall, makeBomb, makeCrate, makePlank } from './parts.js';
+import { SCENES, buildCar } from './scenes.js';
 import { CHALLENGES } from './challenges.js';
 import { attachInput } from './input.js';
 import { buildUI } from './ui.js';
@@ -39,7 +39,12 @@ export class Game {
     this.driveJoints = [];
     this.challenge = null;
     this.hud = null;
-    this.shotMode = new URLSearchParams(location.hash.replace(/^#/, '')).get('shot');
+    const shotParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    this.shotMode = shotParams.get('shot');
+    // Optional pre-roll override (#shot=blast&f=112) for tuning the exact
+    // frozen frame while staging screenshots; absent, each scene uses its
+    // tuned default below.
+    this.shotFrames = Number(shotParams.get('f')) || null;
     this.shotFired = new Set();
     this.resetWorld();
     const start = SCENES[0];
@@ -204,6 +209,19 @@ export class Game {
         if (bomb) this.detonate(bomb);
       });
     }
+    if (this.shotMode === 'blast') {
+      // Two staged blasts a tenth of a second apart: the tower's heart
+      // first, then the pyramid's base, so the frozen frame carries a
+      // fireball on the right of frame and debris still rising on the left.
+      fire('boomA', 1.58, () => {
+        const bomb = this.world.bodies.find((b) => b.bomb && b.label === 'blast-a');
+        if (bomb) this.detonate(bomb);
+      });
+      fire('boomB', 1.68, () => {
+        const bomb = this.world.bodies.find((b) => b.bomb && b.label === 'blast-b');
+        if (bomb) this.detonate(bomb);
+      });
+    }
   }
 
   frame() {
@@ -239,8 +257,36 @@ function stageShotScene(game) {
   const mode = game.shotMode;
   if (!mode) return;
   document.body.classList.add('shot');
+  if (mode === 'blast') {
+    stageBlastScene(game);
+    return;
+  }
+  if (mode === 'finale') {
+    stageFinaleScene(game);
+    return;
+  }
   if (mode === 'workshop' || mode === 'collapse') {
     game.loadScene('tower');
+    if (mode === 'workshop') {
+      // Densify the showroom: the car parked (motor off, so it poses
+      // instead of driving off through the other builds), a crate pyramid
+      // with a steel crown ball beside it, and a little plank-roofed house
+      // of crates on the right. Every build stands on its own — no two
+      // props share floor space, so nothing collides during the pre-roll.
+      game.motorOn = false;
+      const w = game.world;
+      makeCrate(w, 448, 649, 46, 'wood');
+      makeCrate(w, 500, 649, 46, 'wood');
+      makeCrate(w, 474, 603, 46, 'wood');
+      makeBall(w, 474, 562, 15, 'steel');
+      makeCrate(w, 1032, 649, 46, 'wood');
+      makeCrate(w, 1032, 603, 46, 'wood');
+      makeCrate(w, 1178, 649, 46, 'wood');
+      makeCrate(w, 1178, 603, 46, 'wood');
+      makePlank(w, 1105, 574, 250, 12, 'wood');
+      makeBall(w, 1105, 538, 15, 'rubber');
+      makeCrate(w, 1105, 649, 46, 'steel');
+    }
     if (mode === 'collapse') {
       // Stage the blast at the tower's heart: the bomb rolls between the
       // two base crates, so the timed detonation brings the whole tower down.
@@ -268,6 +314,74 @@ function stageShotScene(game) {
   }
 }
 
+// The cover staging: the biggest build the workshop floor can hold, caught
+// the half-second after two bombs go off inside it. A three-wide tower with
+// a crown ball fills the middle of the frame; a crate pyramid stands to its
+// left, a domino run and a second stack to its right, the little motor car
+// parked clear of the blast at the far left. Nothing in frame is decoration
+// — every part is live physics, frozen mid-collapse.
+function stageBlastScene(game) {
+  game.loadScene('tower');
+  game.clearDynamics();
+  const w = game.world;
+  const G = 672;
+  const cx = 712;
+  // Tower: three steel feet, then alternating crate rows and long planks.
+  for (const dx of [-104, 0, 104]) makeCrate(w, cx + dx, G - 23, 46, 'steel');
+  makePlank(w, cx, G - 55, 330, 12, 'wood');
+  for (const dx of [-100, 0, 100]) makeCrate(w, cx + dx, G - 84, 46, 'wood');
+  makePlank(w, cx, G - 113, 310, 12, 'wood');
+  for (const dx of [-96, 0, 96]) makeCrate(w, cx + dx, G - 142, 46, 'wood');
+  makePlank(w, cx, G - 171, 280, 12, 'steel');
+  for (const dx of [-52, 52]) makeCrate(w, cx + dx, G - 200, 46, 'wood');
+  makePlank(w, cx, G - 229, 210, 12, 'wood');
+  makeCrate(w, cx, G - 258, 46, 'steel');
+  const crown = makeBall(w, cx, G - 298, 17, 'steel');
+  crown.label = 'crown-ball';
+  // Pyramid on the left, crowned with a rubber ball.
+  makeCrate(w, 318, G - 23, 46, 'wood');
+  makeCrate(w, 370, G - 23, 46, 'wood');
+  makeCrate(w, 422, G - 23, 46, 'wood');
+  makeCrate(w, 344, G - 69, 46, 'wood');
+  makeCrate(w, 396, G - 69, 46, 'wood');
+  makeCrate(w, 370, G - 115, 46, 'steel');
+  makeBall(w, 370, G - 156, 16, 'rubber');
+  // Domino run and a finishing stack on the right.
+  for (let i = 0; i < 4; i++) {
+    makePlank(w, 972 + i * 50, G - 33, 66, 11, 'wood', Math.PI / 2);
+  }
+  makeCrate(w, 1196, G - 23, 46, 'wood');
+  makeCrate(w, 1196, G - 69, 46, 'steel');
+  // The car, parked at the far left, cargo loaded.
+  buildCar(w, 168, G);
+  // The two staged bombs: one wedged into the tower's second level, so
+  // the blast throws the whole middle of the build outward instead of
+  // hiding behind the steel feet, and one at the pyramid's base.
+  const bombA = makeBomb(w, cx + 50, G - 77);
+  bombA.label = 'blast-a';
+  const bombB = makeBomb(w, 370, G - 16);
+  bombB.label = 'blast-b';
+}
+
+// The results staging: Clear the Deck already won. Every crate lies in a
+// tumbled pile at the foot of the empty deck, the winning ball is still
+// bouncing away, and the game's own poll fires the confetti and raises the
+// completion banner during the pre-roll — a real win, not a mock-up.
+function stageFinaleScene(game) {
+  game.loadChallenge('deck');
+  const crates = game.challenge.state.crates;
+  const pile = [
+    { x: 690, y: 649, a: 0.2 }, { x: 744, y: 649, a: -0.14 }, { x: 716, y: 604, a: 0.52 },
+    { x: 800, y: 649, a: 0.94 }, { x: 664, y: 606, a: -0.42 },
+  ];
+  pile.forEach((p, i) => {
+    crates[i].x = p.x; crates[i].y = p.y; crates[i].angle = p.a;
+    crates[i].vx = 0; crates[i].vy = 0;
+  });
+  const ball = game.world.bodies.find((b) => b.label === 'ball');
+  if (ball) { ball.x = 520; ball.y = 470; ball.vx = 300; ball.vy = -60; }
+}
+
 const canvas = document.getElementById('game');
 canvas.width = VIEW_W;
 canvas.height = VIEW_H;
@@ -279,8 +393,8 @@ if (game.shotMode) {
   // Pre-roll the staged scene synchronously: a headless capturer may only
   // paint a handful of animation frames, so the money frame must already
   // be on the canvas at first paint — deterministic to the step.
-  const preRoll = { workshop: 95, collapse: 125, bridge: 130, challenge: 100 };
-  const frames = preRoll[game.shotMode] ?? 120;
+  const preRoll = { workshop: 95, collapse: 125, bridge: 130, challenge: 100, blast: 116, finale: 64 };
+  const frames = game.shotFrames ?? preRoll[game.shotMode] ?? 120;
   for (let i = 0; i < frames; i++) {
     game.step(1 / 60);
     game.runShotTimeline();
