@@ -1,5 +1,11 @@
 # Topple Lab — a physics sandbox workshop
 
+[![make.fun bounty](https://make.fun/badge/best-physics-sandbox-game-20261129-0300.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300)
+[![rank](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/zzlau777/topple-lab/rank.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300)
+[![reward](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/zzlau777/topple-lab/reward.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300)
+
+Entered in the make.fun [Best Physics Sandbox Game](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300) bounty.
+
 Build it, break it, blow it up. **Topple Lab** is a 2D physics sandbox game
 that runs offline in a desktop browser from its own static files: a hand-rolled
 rigid-body engine (impulse collisions with friction and restitution, pin and
